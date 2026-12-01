@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scottie's Math Quest</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b9a3e8"><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f1eaff;--ink:#2d2250;--pri:#6d4bc0;--lav:#cdbdf3;--pink:#ff9ec7;--ok:#2e9b6a;--no:#d6567a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 "Avenir Next Rounded",Nunito,"Trebuchet MS",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1,h2,h3{margin:.3em 0}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.card{background:#fff;border-radius:28px 28px 28px 8px;padding:18px;margin:12px 0;box-shadow:0 6px 0 var(--lav)}
+button{font:inherit;font-weight:700;border:0;border-radius:18px;padding:12px 16px;background:var(--pri);color:#fff;cursor:pointer;min-height:48px;margin:3px 0}
+button.alt{background:var(--lav);color:var(--ink)}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+.opt{display:block;width:100%;text-align:left;background:#f6f1ff;color:var(--ink);border:3px solid var(--lav);margin:9px 0}
+.q{font-size:22px;margin:.5em 0}
+.pen{font-size:16px;color:var(--pri);margin:.3em 0}
+.hint{background:#fff4fa;border-left:6px solid var(--pink);padding:8px 12px;border-radius:12px}
+.v{border-bottom:3px dotted var(--pri);cursor:help;text-decoration:none}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:18px;padding:14px;z-index:9;max-width:600px;margin:0 auto}
+.dots i{display:inline-block;width:15px;height:15px;border-radius:50%;background:var(--lav);margin-right:6px}
+.dots i.on{background:var(--pri)}
+.bl{font-size:14px;margin-top:6px}
+.bar{display:flex;gap:3px}
+.bar b{min-width:0;padding:6px 2px;text-align:center;background:var(--lav);border-radius:8px;font-size:16px}
+.bar b.q{background:var(--pink)}
+.bar b.g{background:none;border:2px dashed var(--pri)}
+.win{background:#effcf6}.try{background:#fff6f9}
+.gu{background:#f1eaff;border-radius:12px;padding:8px 12px}
+.shelf svg{margin:2px}
+table{width:100%;border-collapse:collapse;font-size:17px}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--lav)}
+input[type=text],input[type=password],textarea{font:inherit;width:100%;padding:10px;border-radius:12px;border:3px solid var(--lav)}
+.hop{animation:hop .6s 1}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.hop{animation:none}}
+@media print{.np,#tip{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #999}}
+</style></head>
+<body><div id="app"></div><div id="tip" hidden onclick="this.hidden=true"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='scottie_math_v1',P=new URLSearchParams(location.search),D=new Date();
+const DK=D.getFullYear()+'-'+(D.getMonth()+1)+'-'+D.getDate(),DOW=P.has('day')?+P.get('day')%7:D.getDay();
+const TH=[{n:'Cozy Lavender Day',p:'stickers',c:'#ece2ff'},{n:'Axolotl Lagoon',p:'axolotls',c:'#dcf3ff'},{n:'Squishy Shop',p:'squishies',c:'#ffe6f2'},{n:'Lavender Garden',p:'flowers',c:'#eadcff'},{n:'Cloud Bakery',p:'cupcakes',c:'#fff1de'},{n:'Pond Party',p:'glow stars',c:'#dcfbea'},{n:'Star Sleepover',p:'pillows',c:'#e3e5ff'}][DOW];
+document.documentElement.style.setProperty('--bg',TH.c);
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{name:'Scottie',pin:'',sk:{},hist:[],mis:{},own:[],sq:0,sess:null,together:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const SK={chg:'Take-away',cmp:'Comparing, two steps',est:'Estimating',eg:'Equal groups',det:'Mistake Detective'};
+const sk=i=>S.sk[i]=S.sk[i]||{l:1,s:0,m:0,r:0,w:0};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- random + problem generators ---------- */
+function rng(str){let a=0;for(const c of str)a=Math.imul(a^c.charCodeAt(0),2654435761)+1|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1)),pk=(r,a)=>a[ri(r,0,a.length-1)];
+const sh=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(r,0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const NM=['Mia','Sam','Zoe','Ben','Ava','Max','Lily','Leo'],AD=['pink','blue','green','purple'],RG=[[12,50],[30,99],[100,300]],r10=n=>Math.round(n/10)*10;
+function mc(r,a,wr){const o=[a],w={};wr.forEach(([v,t])=>{if(v>0&&!o.includes(v)){o.push(v);w[v]=t}});let g=0;
+while(o.length<4&&g++<40){const v=a+(r()<.5?-1:1)*ri(r,1,9);if(v>0&&!o.includes(v)){o.push(v);w[v]='Check your counting. Try it again on scrap paper.'}}
+return{o:sh(r,o.slice(0,4)),a,w}}
+const G={
+chg(L,n,r){const[lo,hi]=RG[L-1],T=ri(r,lo,hi),g=ri(r,5,T-5),l=T-g;
+return{sk:'chg',T,l,g,q:`${n} has ${T} ${TH.p}. ${n} gives some away. Now ${n} has ${l} left. How many did ${n} give away?`,
+...mc(r,g,[[T+l,'You added! "Give away" means take away.'],[l,'That is how many are left. We want how many went away.'],[g+10,'Check the tens place when you take away.'],[g-10,'Check the tens place when you take away.']]),
+h:['Read it again slowly. What is it asking? Underline the question on your scrap paper.','Draw a bar for the start number. Split it into the "left" part and the "?" part.',`Start − left = given away. Try ${T} − ${l}.`],
+bar:[{l:'Start',s:[{v:T,t:T}]},{l:'Now',s:[{v:l,t:l},{v:g,t:'?',q:1}]}],sol:`${T} − ${l} = ${g}`}},
+cmp(L,n,r){const[lo,hi]=RG[L-1],Y=ri(r,lo+10,hi),K=ri(r,5,Math.min(30,Y-5)),Rd=ri(r,lo,hi),W=Y-K,[a,b,c]=sh(r,AD),p=TH.p;
+return{sk:'cmp',q:`A shop has ${Rd} ${a} ${p} and ${Y} ${b} ${p}. There are ${K} fewer ${c} ${p} than ${b} ${p}. How many ${a} and ${c} ${p} are there in all?`,
+...mc(r,Rd+W,[[W,'You stopped after step 1. Now add the other group too!'],[Rd+Y,'"Fewer" means take away first.'],[Rd+Y+K,'You added the "fewer" number. Fewer means take away.']]),
+h:['This one has two steps! Find the missing group first.',`Step 1: ${Y} − ${K}. Draw it as a bar.`,`Step 2: add ${Rd} to your answer from step 1.`],
+bar:[{l:b,s:[{v:Y,t:Y}]},{l:c,s:[{v:W,t:'?',q:1},{v:K,t:K,g:1}]},{l:a,s:[{v:Rd,t:Rd}]}],sol:`${Y} − ${K} = ${W}, then ${Rd} + ${W} = ${Rd+W}`}},
+est(L,n,r){const[lo,hi]=RG[L-1],A=ri(r,lo,hi),B=ri(r,lo,hi),a=r10(A)+r10(B),[x,y]=sh(r,AD);
+return{sk:'est',q:`${n} counts ${A} ${x} ${TH.p} and ${B} ${y} ${TH.p}. Estimate how many ${TH.p} that is in all.`,
+...mc(r,a,[[A+B,'That is the exact total. An estimate rounds first.'],[a+10,'Check your rounding. 5 or more rounds up.'],[a-10,'Check your rounding. 5 or more rounds up.'],[r10(A),'You only used one number.']]),
+h:['Estimate means a close guess. Round each number first.','Round each number to the nearest 10. Is the ones digit 5 or more? Round up!',`${r10(A)} + ${r10(B)} = ?`],
+sol:`${A} rounds to ${r10(A)}, ${B} rounds to ${r10(B)}. ${r10(A)} + ${r10(B)} = ${a}`}},
+eg(L,n,r){const g=ri(r,2,L+4),m=ri(r,2,L+3),t=g*m;
+return{sk:'eg',q:`${n} puts ${m} ${TH.p} on each shelf. There are ${g} shelves. How many ${TH.p} in all?`,
+...mc(r,t,[[g+m,'Equal groups: add the same number again and again, or multiply.'],[t+m,'That is one shelf too many.'],[t-m,'That is one shelf too few.']]),
+h:['Each shelf has the same number. Picture the shelves.',`Draw ${g} boxes. Put ${m} in each box.`,`Add ${m} again and again, ${g} times.`],
+bar:[{l:'Shelves',s:Array.from({length:g},()=>({v:1,t:m}))}],sol:`${g} groups of ${m} = ${t}`}},
+det(L,n,r){const c=G.chg(L,n,r),f=n=='Sam'?'Zoe':'Sam',A=`${f} added. We need to take away.`,B=`${f} is right!`,C=`${f} used the wrong numbers.`;
+return{sk:'det',det:1,q:`${c.q} ${f} says the answer is ${c.T+c.l}, because ${c.T} + ${c.l} = ${c.T+c.l}. What went wrong?`,o:sh(r,[A,B,C]),a:A,
+w:{[B]:'After giving some away there should be FEWER. The answer can not be bigger than the start!',[C]:'The numbers are right. The sign (+ or −) is the problem.'},
+h:['What does "give away" tell you to do?','Should the answer be bigger or smaller than the start?','Fix it: start − left = given away.'],bar:c.bar,sol:`Take away: ${c.T} − ${c.l} = ${c.g}`}}};
+/* ---------- adaptive session ---------- */
+function plan(){const ids=['chg','cmp','est'];if(ids.reduce((s,i)=>s+sk(i).l,0)/3>=2)ids.push('eg');
+const sc=i=>{const k=sk(i);return k.l+(k.r+1)/(k.r+k.w+2)},o=ids.slice().sort((a,b)=>sc(a)-sc(b)),hi=o[o.length-1];
+return[{s:hi,o:-1},{s:o[0],o:0},{s:o[1]||o[0],o:0},{s:'det',b:'chg',o:0},{s:hi,o:1}]}
+function build(){const r=rng(DK+S.name),ps=plan().map(x=>{const L=Math.max(1,Math.min(3,sk(x.b||x.s).l+x.o)),p=G[x.s](L,pk(r,NM),r);p.L=L;return p});
+S.sess={d:DK,i:0,ps,res:[],tok:2,st:null};save()}
+/* ---------- bits ---------- */
+const V={'fewer':'Fewer means less. "5 fewer" means take 5 away.','in all':'In all means add everything together.','estimate':'Estimate means a close guess. Round the numbers first!','left':'Left means what is still there.','gives some away':'Gives away means takes some out of what you have.','give away':'Give away means take some out of what you have.','each':'Each means every one of them.','round':'Round means change a number to the nearest 10. Ones digit 5 or more? Go up!','shelves':'Shelves are flat boards that hold things.'};
+const RX=new RegExp('\\b('+Object.keys(V).sort((a,b)=>b.length-a.length).join('|')+')\\b','gi');
+const voc=q=>q.replace(RX,m=>`<u class="v" onclick="tip('${m.toLowerCase()}')">${m}</u>`);
+let tt;function tip(k){const t=$('#tip');t.textContent=V[k];t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
+const AX=(m='',w=120)=>`<img class="${m}" src="axolotl.png" width="${w}" height="${w}" alt="Axolotl friend">`;
+const HUE=[270,325,195,150,300,350];
+const SQ=(h,w=34)=>`<svg viewBox="0 0 40 36" width="${w}" aria-hidden="true"><path d="M6 24Q2 8 20 6Q38 8 34 24Q32 33 20 33Q8 33 6 24Z" fill="hsl(${h} 75% 82%)" stroke="hsl(${h} 50% 55%)" stroke-width="2"/><circle cx="14" cy="19" r="2" fill="#2d2250"/><circle cx="26" cy="19" r="2" fill="#2d2250"/><path d="M17 24q3 3 6 0" stroke="#2d2250" fill="none" stroke-width="1.5"/></svg>`;
+const bars=b=>{const sum=r=>r.s.reduce((a,x)=>a+x.v,0),m=Math.max(...b.map(sum));return b.map(r=>`<div class="bl">${r.l}</div><div class="bar" style="width:${Math.max(30,sum(r)/m*100)}%">${r.s.map(x=>`<b class="${x.q?'q':''} ${x.g?'g':''}" style="flex:${x.v}">${x.t}</b>`).join('')}</div>`).join('')};
+const shelf=()=>S.sq?Array.from({length:Math.min(S.sq,60)},(_,i)=>SQ(HUE[i%6])).join(''):'<p>Answer problems to collect squishies!</p>';
+const R=h=>{$('#app').innerHTML='<main>'+h+'</main>';scrollTo(0,0)};
+const hdr=()=>`<div class="hd np"><span>${AX('',40)} ${esc(S.name)}'s Math Quest</span><span>${SQ(300,28)} ${S.sq}</span></div>`;
+const TQ=['How did you know?','Can you show me on your scrap paper?','What would you try first next time?','Did a word in the problem help you?','Can you draw the bar for it?'];
+/* ---------- screens ---------- */
+function home(){const s=S.sess,done=s&&s.d==DK&&s.i>=5;
+R(`${hdr()}<div class="card" style="background:${TH.c}"><div style="text-align:center">${AX('hop',110)}</div><h1>Hi ${esc(S.name)}!</h1><p><b>Today: ${TH.n}</b><br>5 problems. Grab scrap paper and a pencil!</p>${done?'<p>✅ All done today. See you tomorrow!</p>':`<label><input type="checkbox" ${S.together?'checked':''} onchange="S.together=this.checked;save()"> Together mode (a grown-up joins)</label><p><button onclick="start()">${s&&s.d==DK&&s.i>0?'Keep going':"Start today's quest"}</button></p>`}</div><div class="card"><b>My squishy collection</b><div class="shelf">${shelf()}</div></div><p class="np" style="text-align:center"><button class="alt" onclick="grown()">Grown-ups</button></p>`)}
+function start(){if(!S.sess||S.sess.d!=DK)build();S.sess.i>=5?home():play()}
+function play(){const s=S.sess,p=s.ps[s.i],t=s.st=s.st||{sel:null,c:null,h:0,fb:0};
+R(`${hdr()}<div class="hd np"><span class="dots">${s.ps.map((_,i)=>`<i class="${i<=s.i?'on':''}"></i>`).join('')}</span><span>💡 ${s.tok} hint token${s.tok==1?'':'s'}</span></div>
+<div class="card"><small>${p.det?'🔍 Mistake Detective':SK[p.sk]}</small><p class="q">${voc(p.q)}</p><p class="pen">✏️ Show your work on scrap paper first!</p>${(t.h>1||t.fb)&&p.bar?bars(p.bar):''}${t.h&&!t.fb?`<p class="hint">💡 ${voc(p.h[t.h-1])}</p>`:''}</div>
+${t.fb?fbUI(s,p,t):t.sel!=null?`<div class="card"><p>You picked <b>${'ABCD'[t.sel]}) ${p.o[t.sel]}</b></p><p><b>How sure are you?</b></p><button class="alt" onclick="conf(0)">🤔 Guessing</button> <button class="alt" onclick="conf(1)">🙂 Pretty sure</button> <button onclick="conf(2)">😎 Super sure</button></div>`:`${p.o.map((o,i)=>`<button class="opt" onclick="pickA(${i})">${'ABCD'[i]}) ${o}</button>`).join('')}<button class="alt" onclick="hint()" ${s.tok&&t.h<3?'':'disabled'}>💡 Use a hint token</button>`}`)}
+const fbUI=(s,p,t)=>`<div class="card ${t.ok?'win':'try'}">${AX(t.ok?'hop':'',70)}<h2>${t.ok?['Yes!','Nice work!','You got it!','Super!','Great thinking!'][S.sq%5]:'Good try!'}</h2>${t.ok?`<p>You collected a squishy! ${SQ(HUE[(S.sq-1)%6],30)}</p>`:`<p>${p.w[p.o[t.sel]]||'Not quite.'}</p><p>The answer is <b>${p.a}</b>.</p>`}<p><b>How it works:</b> ${p.sol}</p>${t.c==0&&t.ok?'<p>You said guessing, but you got it. Trust your thinking!</p>':''}${t.c==2&&!t.ok?'<p>You felt super sure, so this is a great one to check on scrap paper.</p>':''}${S.together?`<p class="gu">👥 Grown-up, ask: "${TQ[s.i%5]}"</p>`:''}<button onclick="next()">${s.i<4?'Next problem':'Finish'}</button></div>`;
+function pickA(i){S.sess.st.sel=i;save();play()}
+function hint(){const s=S.sess,t=s.st;if(s.tok&&t.h<3){s.tok--;t.h++;save();play()}}
+function conf(c){const s=S.sess,p=s.ps[s.i],t=s.st,ok=p.o[t.sel]===p.a,k=sk(p.sk);t.c=c;t.fb=1;t.ok=ok;k.r+=ok;k.w+=!ok;
+if(p.sk!='det'){if(ok&&!t.h){k.s++;k.m=0;if(k.s>=2&&k.l<3){k.l++;k.s=0}}else if(!ok){k.s=0;k.m++;if(k.m>=2&&k.l>1){k.l--;k.m=0}}}
+if(ok)S.sq++;else{const w=p.w[p.o[t.sel]];if(w)S.mis[w]=(S.mis[w]||0)+1}
+s.res.push({ok:+ok,h:t.h,cw:+(!ok&&c==2)});save();play()}
+function next(){const s=S.sess;s.i++;s.st=null;if(s.i>=5)fin();else{save();play()}}
+function fin(){const s=S.sess,sum=k=>s.res.reduce((a,x)=>a+x[k],0);S.hist.push({d:DK,r:sum('ok'),t:5,h:sum('h'),cw:sum('cw')});S.hist=S.hist.slice(-60);save();
+R(`${hdr()}<div class="card win" style="text-align:center">${AX('hop',130)}<h1>Quest complete!</h1><p>You got <b>${sum('ok')} of 5</b> today.</p><div class="shelf">${shelf()}</div></div>${DOW==5?`<div class="card"><h2>Friday: write your own problem!</h2><p>Make up a ${TH.p} story with a question. Can your grown-up solve it?</p><textarea id="own" rows="4"></textarea><button onclick="saveOwn()">Save my problem</button></div>`:''}<p style="text-align:center"><button class="alt" onclick="home()">Home</button></p>`)}
+function saveOwn(){const v=$('#own').value.trim();if(v){S.own.push({d:DK,t:v});save()}home()}
+/* ---------- grown-ups ---------- */
+function grown(){R(S.pin?`<div class="card"><h2>Grown-ups</h2><p>Enter your PIN.</p><input id="pin" type="password" inputmode="numeric" maxlength="4"><p id="msg"></p><button onclick="chk()">Open</button> <button class="alt" onclick="home()">Back</button></div>`:`<div class="card"><h2>Grown-ups</h2><p>Make a 4-digit PIN to keep this area private.</p><input id="pin" type="password" inputmode="numeric" maxlength="4"><button onclick="setPin()">Save PIN</button> <button class="alt" onclick="home()">Back</button></div>`)}
+function setPin(){const v=$('#pin').value;if(/^\d{4}$/.test(v)){S.pin=v;save();dash()}else alert('Please use 4 numbers.')}
+function chk(){$('#pin').value===S.pin?dash():$('#msg').textContent='That PIN did not match.'}
+function dash(){const H=S.hist.slice(-7),sm=k=>H.reduce((a,x)=>a+x[k],0),tot=sm('t'),mis=Object.entries(S.mis).sort((a,b)=>b[1]-a[1]).slice(0,3);
+R(`<div class="card"><h2>${esc(S.name)}'s progress report</h2><p>Last ${H.length} session${H.length==1?'':'s'}: <b>${tot?Math.round(sm('r')/tot*100):0}% correct</b> (${sm('r')} of ${tot}). Hints used: ${sm('h')}. Felt super sure but wrong: ${sm('cw')}.</p>
+<table><tr><th>Skill</th><th>Level</th><th>Right / to practice</th></tr>${Object.keys(SK).map(i=>{const k=sk(i);return`<tr><td>${SK[i]}</td><td>${i=='det'?'–':k.l+' of 3'}</td><td>${k.r+k.w?k.r+' / '+k.w:'not tried yet'}</td></tr>`}).join('')}</table>
+<h3>Most common slips</h3><ul>${mis.length?mis.map(([t,n])=>`<li>${esc(t)} (${n}×)</li>`).join(''):'<li>Not enough data yet</li>'}</ul>
+<h3>Problems she wrote</h3>${S.own.slice(-5).map(o=>`<p>${o.d}: ${esc(o.t)}</p>`).join('')||'<p>None yet</p>'}
+<p class="np"><button onclick="print()">Print / save as PDF</button> <button class="alt" onclick="backup()">Backup</button> <label class="alt" style="display:inline-block;padding:12px 16px;border-radius:18px;background:var(--lav)">Restore<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label> <button class="alt" onclick="if(confirm('Erase all progress?')){localStorage.removeItem(KEY);location.reload()}">Reset</button> <button class="alt" onclick="home()">Home</button></p></div>`)}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='math-quest-backup.json';a.click()}
+function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();dash()}catch(e){alert('That file could not be read.')}};r.readAsText(f)}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+home();
+</script></body></html>
