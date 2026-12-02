@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scottie's Math Quest</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#b9a3e8"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#b9a3e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Math Quest"><meta name="robots" content="noindex">
 <style>
 :root{--bg:#f1eaff;--ink:#2d2250;--pri:#6d4bc0;--lav:#cdbdf3;--pink:#ff9ec7;--ok:#2e9b6a;--no:#d6567a}
 *{box-sizing:border-box}
@@ -27,8 +27,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .bl{font-size:14px;margin-top:6px}
 .bar{display:flex;gap:3px}
 .bar b{box-sizing:border-box;flex:1 1 0;min-width:2.4em;height:48px;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--lav);border:2px solid #8f74d6;border-radius:8px;font-size:17px}
-.bar b.q{background:var(--pink);border-color:#e0559b;font-size:22px}
-.bar b.g{background:#fff;border:2px dashed #8f74d6}
+.bar b.unk{background:var(--pink);border-color:#e0559b;font-size:22px}
+.bar b.gap{background:#fff;border:2px dashed #8f74d6}
 .win{background:#effcf6}.try{background:#fff6f9}
 .gu{background:#f1eaff;border-radius:12px;padding:8px 12px}
 .shelf svg{margin:2px}
@@ -65,7 +65,7 @@ return{sk:'chg',T,l,g,q:`${n} has ${T} ${TH.p}. ${n} gives some away. Now ${n} h
 ...mc(r,g,[[T+l,'You added! "Give away" means take away.','added instead of taking away'],[l,'That is how many are left. We want how many went away.','gave the number left instead of the number given away'],[g+10,'Check the tens place when you take away.','tens-place slip when subtracting'],[g-10,'Check the tens place when you take away.','tens-place slip when subtracting']]),
 h:['Read it again slowly. What is it asking? Underline the question on your scrap paper.','Draw a bar for the start number. Split it into the "left" part and the "?" part.',`Start − left = given away. Try ${T} − ${l}.`],
 bar:[{l:'Start',s:[{v:T,t:T}]},{l:'Now',s:[{v:l,t:l},{v:g,t:'?',q:1}]}],sol:`${T} − ${l} = ${g}`}},
-cmp(L,n,r){const[lo,hi]=RG[L-1],Y=ri(r,lo+10,hi),K=ri(r,5,Math.min(30,Y-5)),Rd=ri(r,lo,hi),W=Y-K,[a,b,c]=sh(r,AD),p=TH.p;
+cmp(L,n,r){const[lo,hi]=RG[L-1],Y=ri(r,lo+10,hi),K=ri(r,5,Math.min(30,Y-5)),Rd=(()=>{let v;do v=ri(r,lo,hi);while(v==Y);return v})(),W=Y-K,[a,b,c]=sh(r,AD),p=TH.p;
 return{sk:'cmp',q:`A shop has ${Rd} ${a} ${p} and ${Y} ${b} ${p}. There are ${K} fewer ${c} ${p} than ${b} ${p}. How many ${a} and ${c} ${p} are there in all?`,
 ...mc(r,Rd+W,[[W,'You stopped after step 1. Now add the other group too!','stopped after step 1 (did not add the other group)'],[Rd+Y,'"Fewer" means take away first.','did not take away for "fewer"'],[Rd+Y+K,'You added the "fewer" number. Fewer means take away.','added the "fewer" number']]),
 h:['This one has two steps! Find the missing group first.',`Step 1: ${Y} − ${K}. Draw it as a bar.`,`Step 2: add ${Rd} to your answer from step 1.`],
@@ -98,7 +98,7 @@ let tt;function tip(k){const t=$('#tip');t.textContent=V[k];t.hidden=false;clear
 const AX=(m='',w=120)=>`<img class="${m}" src="axolotl.png" width="${w}" height="${w}" alt="Axolotl friend">`;
 const HUE=[270,325,195,150,300,350];
 const SQ=(h,w=34)=>`<svg viewBox="0 0 40 36" width="${w}" aria-hidden="true"><path d="M6 24Q2 8 20 6Q38 8 34 24Q32 33 20 33Q8 33 6 24Z" fill="hsl(${h} 75% 82%)" stroke="hsl(${h} 50% 55%)" stroke-width="2"/><circle cx="14" cy="19" r="2" fill="#2d2250"/><circle cx="26" cy="19" r="2" fill="#2d2250"/><path d="M17 24q3 3 6 0" stroke="#2d2250" fill="none" stroke-width="1.5"/></svg>`;
-const bars=b=>{const sum=r=>r.s.reduce((a,x)=>a+x.v,0),m=Math.max(...b.map(sum));return b.map(r=>`<div class="bl">${r.l}</div><div class="bar" style="width:${Math.max(45,sum(r)/m*100)}%">${r.s.map(x=>`<b class="${x.q?'q':''} ${x.g?'g':''}" style="flex:${x.v}">${x.t}</b>`).join('')}</div>`).join('')};
+const bars=b=>{const sum=r=>r.s.reduce((a,x)=>a+x.v,0),m=Math.max(...b.map(sum));return b.map(r=>`<div class="bl">${r.l}</div><div class="bar" style="width:${Math.max(45,sum(r)/m*100)}%">${r.s.map(x=>`<b class="${x.q?'unk':''} ${x.g?'gap':''}" style="flex:${x.v}">${x.t}</b>`).join('')}</div>`).join('')};
 const shelf=()=>S.sq?Array.from({length:Math.min(S.sq,60)},(_,i)=>SQ(HUE[i%6])).join(''):'<p>Answer problems to collect squishies!</p>';
 const R=h=>{$('#app').innerHTML='<main>'+h+'</main>';scrollTo(0,0)};
 const hdr=()=>`<div class="hd np"><span>${AX('',40)} ${esc(S.name)}'s Math Quest</span><span>${SQ(300,28)} ${S.sq}</span></div>`;
